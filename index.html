@@ -1,0 +1,1689 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>useParams — React To'liq Darslik</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Sora:wght@300;400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/tokyo-night-dark.min.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+
+  <style>
+    :root {
+      --bg:        #080c14;
+      --surface:   #0e1420;
+      --surface2:  #141c2e;
+      --border:    #1e2d48;
+      --gold:      #f0b429;
+      --gold-dim:  #f0b42933;
+      --cyan:      #38bdf8;
+      --cyan-dim:  #38bdf820;
+      --green:     #4ade80;
+      --green-dim: #4ade8020;
+      --red:       #f87171;
+      --red-dim:   #f8717120;
+      --text:      #e2e8f0;
+      --text-dim:  #94a3b8;
+      --text-faint:#4a5568;
+      --radius:    10px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Sora', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+      overflow-x: hidden;
+    }
+
+    /* ── Progress bar ── */
+    #progress-bar {
+      position: fixed;
+      top: 0; left: 0;
+      height: 3px;
+      width: 0%;
+      background: linear-gradient(90deg, var(--gold), var(--cyan));
+      z-index: 1000;
+      transition: width 0.1s linear;
+    }
+
+    /* ── Layout ── */
+    .layout {
+      display: flex;
+      min-height: 100vh;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    /* ── Sidebar ── */
+    .sidebar {
+      width: 270px;
+      flex-shrink: 0;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      padding: 40px 20px 40px 30px;
+      border-right: 1px solid var(--border);
+      background: var(--bg);
+    }
+    .sidebar::-webkit-scrollbar { width: 4px; }
+    .sidebar::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+    .sidebar-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 36px;
+    }
+    .sidebar-logo .hook-icon {
+      width: 36px; height: 36px;
+      background: linear-gradient(135deg, var(--gold), #e87d0d);
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Space Mono', monospace;
+      font-size: 13px;
+      font-weight: 700;
+      color: #080c14;
+    }
+    .sidebar-logo h2 {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .sidebar-logo span {
+      font-size: 11px;
+      color: var(--text-dim);
+      font-weight: 300;
+    }
+
+    .nav-label {
+      font-size: 10px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--text-faint);
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+
+    .nav-list { list-style: none; }
+    .nav-list li { margin-bottom: 2px; }
+    .nav-list a {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 12px;
+      border-radius: 7px;
+      text-decoration: none;
+      color: var(--text-dim);
+      font-size: 13px;
+      font-weight: 400;
+      transition: all 0.2s;
+      border: 1px solid transparent;
+    }
+    .nav-list a:hover, .nav-list a.active {
+      background: var(--surface2);
+      color: var(--text);
+      border-color: var(--border);
+    }
+    .nav-list a.active { color: var(--gold); }
+    .nav-num {
+      font-family: 'Space Mono', monospace;
+      font-size: 10px;
+      color: var(--text-faint);
+      width: 18px;
+    }
+    .badge-adv {
+      margin-left: auto;
+      font-size: 9px;
+      background: linear-gradient(135deg, #7c3aed, #4f46e5);
+      color: #e0d7ff;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+    }
+
+    /* ── Main content ── */
+    main {
+      flex: 1;
+      min-width: 0;
+      padding: 60px 60px 100px 70px;
+    }
+
+    /* ── Hero ── */
+    .hero {
+      margin-bottom: 80px;
+      padding-bottom: 60px;
+      border-bottom: 1px solid var(--border);
+    }
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'Space Mono', monospace;
+      font-size: 11px;
+      color: var(--cyan);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 20px;
+      padding: 6px 14px;
+      background: var(--cyan-dim);
+      border: 1px solid var(--cyan);
+      border-radius: 20px;
+    }
+    .hero h1 {
+      font-size: clamp(38px, 5vw, 62px);
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      margin-bottom: 20px;
+    }
+    .hero h1 .hook { color: var(--gold); }
+    .hero p {
+      font-size: 17px;
+      color: var(--text-dim);
+      max-width: 580px;
+      margin-bottom: 30px;
+      font-weight: 300;
+    }
+    .hero-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .tag {
+      font-family: 'Space Mono', monospace;
+      font-size: 12px;
+      padding: 5px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      color: var(--text-dim);
+    }
+    .tag.gold { border-color: var(--gold); color: var(--gold); background: var(--gold-dim); }
+    .tag.cyan { border-color: var(--cyan); color: var(--cyan); background: var(--cyan-dim); }
+
+    /* ── Section ── */
+    .section {
+      margin-bottom: 90px;
+      scroll-margin-top: 30px;
+    }
+    .section-header {
+      display: flex;
+      align-items: flex-start;
+      gap: 20px;
+      margin-bottom: 32px;
+    }
+    .section-num {
+      font-family: 'Space Mono', monospace;
+      font-size: 13px;
+      color: var(--gold);
+      background: var(--gold-dim);
+      border: 1px solid var(--gold);
+      padding: 4px 10px;
+      border-radius: 6px;
+      flex-shrink: 0;
+      margin-top: 6px;
+    }
+    .section h2 {
+      font-size: clamp(22px, 3vw, 30px);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+    .section h2 .adv-badge {
+      display: inline-block;
+      font-size: 11px;
+      background: linear-gradient(135deg, #7c3aed, #4f46e5);
+      color: #e0d7ff;
+      padding: 3px 9px;
+      border-radius: 5px;
+      font-weight: 600;
+      vertical-align: middle;
+      margin-left: 10px;
+      letter-spacing: 0.05em;
+    }
+
+    .section p {
+      color: var(--text-dim);
+      margin-bottom: 16px;
+      font-size: 15px;
+    }
+    .section p strong { color: var(--text); font-weight: 600; }
+
+    /* ── Code block ── */
+    .code-block {
+      margin: 24px 0;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+    .code-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 16px;
+      background: var(--surface2);
+      border-bottom: 1px solid var(--border);
+    }
+    .code-dots {
+      display: flex;
+      gap: 6px;
+    }
+    .code-dots span {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+    }
+    .code-dots span:nth-child(1) { background: #ff5f57; }
+    .code-dots span:nth-child(2) { background: #febc2e; }
+    .code-dots span:nth-child(3) { background: #28c840; }
+    .code-file {
+      font-family: 'Space Mono', monospace;
+      font-size: 11px;
+      color: var(--text-dim);
+    }
+    .copy-btn {
+      font-family: 'Space Mono', monospace;
+      font-size: 10px;
+      padding: 4px 10px;
+      background: var(--border);
+      color: var(--text-dim);
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: all 0.2s;
+      letter-spacing: 0.05em;
+    }
+    .copy-btn:hover { background: var(--gold); color: var(--bg); }
+    .copy-btn.copied { background: var(--green); color: var(--bg); }
+    .code-block pre {
+      margin: 0;
+      padding: 20px;
+      overflow-x: auto;
+      background: #1a1b26 !important;
+    }
+    .code-block pre code {
+      font-family: 'Space Mono', monospace;
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    /* ── Callout boxes ── */
+    .callout {
+      display: flex;
+      gap: 14px;
+      padding: 16px 20px;
+      border-radius: var(--radius);
+      margin: 20px 0;
+      border: 1px solid;
+      font-size: 14px;
+    }
+    .callout-icon { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
+    .callout.tip  { background: var(--green-dim); border-color: var(--green); }
+    .callout.warn { background: #fbbf2420; border-color: #fbbf24; }
+    .callout.danger { background: var(--red-dim); border-color: var(--red); }
+    .callout.info { background: var(--cyan-dim); border-color: var(--cyan); }
+    .callout.tip  .callout-body { color: #86efac; }
+    .callout.warn .callout-body { color: #fde68a; }
+    .callout.danger .callout-body { color: #fca5a5; }
+    .callout.info .callout-body { color: #bae6fd; }
+    .callout strong { display: block; margin-bottom: 4px; }
+
+    /* ── Step list ── */
+    .step-list { list-style: none; margin: 20px 0; }
+    .step-list li {
+      display: flex;
+      gap: 16px;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 14px;
+      color: var(--text-dim);
+    }
+    .step-list li:last-child { border-bottom: none; }
+    .step-num {
+      width: 26px; height: 26px;
+      background: var(--gold-dim);
+      border: 1px solid var(--gold);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Space Mono', monospace;
+      font-size: 11px;
+      color: var(--gold);
+      flex-shrink: 0;
+    }
+
+    /* ── URL Demo ── */
+    .url-demo {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin: 24px 0;
+    }
+    .url-demo h4 {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text-faint);
+      margin-bottom: 16px;
+      font-family: 'Space Mono', monospace;
+    }
+    .browser-bar {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .browser-bar .lock { font-size: 12px; color: var(--green); }
+    .url-text {
+      font-family: 'Space Mono', monospace;
+      font-size: 13px;
+      color: var(--text-dim);
+    }
+    .url-text .param { color: var(--gold); font-weight: 700; }
+    .demo-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .demo-btn {
+      padding: 7px 14px;
+      border: 1px solid var(--border);
+      background: var(--surface2);
+      color: var(--text-dim);
+      font-family: 'Space Mono', monospace;
+      font-size: 11px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .demo-btn:hover, .demo-btn.active {
+      border-color: var(--gold);
+      color: var(--gold);
+      background: var(--gold-dim);
+    }
+    .demo-output {
+      background: #1a1b26;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 14px 18px;
+    }
+    .demo-output .label {
+      font-family: 'Space Mono', monospace;
+      font-size: 10px;
+      color: var(--text-faint);
+      margin-bottom: 8px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+    .demo-output .result {
+      font-family: 'Space Mono', monospace;
+      font-size: 14px;
+      color: var(--green);
+    }
+
+    /* ── Comparison table ── */
+    .table-wrap { overflow-x: auto; margin: 24px 0; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th {
+      text-align: left;
+      padding: 12px 16px;
+      background: var(--surface2);
+      color: var(--text-dim);
+      font-family: 'Space Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      border-bottom: 2px solid var(--border);
+    }
+    td {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-dim);
+      vertical-align: top;
+    }
+    td:first-child {
+      font-family: 'Space Mono', monospace;
+      font-size: 12px;
+      color: var(--cyan);
+    }
+    tr:hover td { background: var(--surface); }
+
+    /* ── Quiz ── */
+    .quiz-section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 36px;
+      margin-top: 40px;
+    }
+    .quiz-title {
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .quiz-subtitle {
+      color: var(--text-dim);
+      font-size: 14px;
+      margin-bottom: 36px;
+    }
+    .quiz-q {
+      margin-bottom: 32px;
+    }
+    .quiz-q .q-text {
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 14px;
+      color: var(--text);
+    }
+    .quiz-q .q-num {
+      font-family: 'Space Mono', monospace;
+      font-size: 11px;
+      color: var(--gold);
+      background: var(--gold-dim);
+      padding: 2px 8px;
+      border-radius: 4px;
+      margin-right: 8px;
+    }
+    .options { display: flex; flex-direction: column; gap: 8px; }
+    .option {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-size: 14px;
+      color: var(--text-dim);
+      background: var(--surface2);
+    }
+    .option:hover { border-color: var(--cyan); color: var(--text); }
+    .option.correct { border-color: var(--green) !important; background: var(--green-dim) !important; color: var(--green) !important; }
+    .option.wrong   { border-color: var(--red) !important; background: var(--red-dim) !important; color: var(--red) !important; }
+    .option-letter {
+      width: 24px; height: 24px;
+      background: var(--border);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Space Mono', monospace;
+      font-size: 11px;
+      flex-shrink: 0;
+    }
+    .quiz-feedback {
+      margin-top: 10px;
+      font-size: 13px;
+      padding: 10px 14px;
+      border-radius: 7px;
+      display: none;
+    }
+    .quiz-feedback.show { display: block; }
+    .quiz-feedback.ok { background: var(--green-dim); color: #86efac; border: 1px solid var(--green); }
+    .quiz-feedback.no { background: var(--red-dim); color: #fca5a5; border: 1px solid var(--red); }
+    .quiz-score-wrap { display: none; text-align: center; padding: 20px; }
+    .quiz-score-wrap.show { display: block; }
+    .quiz-score {
+      font-size: 56px;
+      font-weight: 800;
+      color: var(--gold);
+      font-family: 'Space Mono', monospace;
+    }
+    .quiz-score-msg { color: var(--text-dim); font-size: 15px; margin-top: 8px; }
+    #quiz-btn {
+      margin-top: 20px;
+      padding: 12px 28px;
+      background: linear-gradient(135deg, var(--gold), #e87d0d);
+      color: var(--bg);
+      font-family: 'Sora', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+    #quiz-btn:hover { opacity: 0.88; }
+
+    /* ── Divider ── */
+    .divider {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--border), transparent);
+      margin: 60px 0;
+    }
+
+    /* ── Highlight inline code ── */
+    code:not(.hljs) {
+      font-family: 'Space Mono', monospace;
+      font-size: 12px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      padding: 2px 7px;
+      border-radius: 4px;
+      color: var(--cyan);
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 900px) {
+      .sidebar { display: none; }
+      main { padding: 40px 24px 80px; }
+    }
+
+    /* ── Scroll animations ── */
+    .fade-in {
+      opacity: 0;
+      transform: translateY(16px);
+      transition: opacity 0.5s ease, transform 0.5s ease;
+    }
+    .fade-in.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ── Footer ── */
+    .footer {
+      text-align: center;
+      padding: 40px 0 20px;
+      color: var(--text-faint);
+      font-size: 12px;
+      font-family: 'Space Mono', monospace;
+      border-top: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+
+<div id="progress-bar"></div>
+
+<div class="layout">
+
+  <!-- ═══════════ SIDEBAR ═══════════ -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="hook-icon">⚓</div>
+      <div>
+        <h2>useParams</h2>
+        <span>React Router v6</span>
+      </div>
+    </div>
+
+    <p class="nav-label">Mavzular</p>
+    <ul class="nav-list" id="nav-list">
+      <li><a href="#what" class="active"><span class="nav-num">01</span>useParams nima?</a></li>
+      <li><a href="#install"><span class="nav-num">02</span>O'rnatish</a></li>
+      <li><a href="#basic"><span class="nav-num">03</span>Asosiy ishlatish</a></li>
+      <li><a href="#examples"><span class="nav-num">04</span>Amaliy misollar</a></li>
+      <li><a href="#multi"><span class="nav-num">05</span>Ko'p parametrlar</a></li>
+      <li><a href="#nested"><span class="nav-num">06</span>Nested routes<span class="badge-adv">ADV</span></a></li>
+      <li><a href="#advanced"><span class="nav-num">07</span>Advanced patterns<span class="badge-adv">ADV</span></a></li>
+      <li><a href="#errors"><span class="nav-num">08</span>Xatolar & yechimlar</a></li>
+      <li><a href="#quiz"><span class="nav-num">✦</span>Quiz</a></li>
+    </ul>
+  </aside>
+
+  <!-- ═══════════ MAIN ═══════════ -->
+  <main>
+
+    <!-- HERO -->
+    <div class="hero fade-in">
+      <div class="hero-eyebrow">⚓ React Router v6 — Hook</div>
+      <h1>
+        <span class="hook">useParams</span><br/>
+        To'liq Darslik
+      </h1>
+      <p>
+        URL'dan dinamik parametrlarni olishni o'rganing.
+        Oddiy tushuntirishdan tortib advanced patterngacha — barchasi shu sahifada.
+      </p>
+      <div class="hero-tags">
+        <span class="tag gold">React Router v6</span>
+        <span class="tag cyan">Dynamic Routes</span>
+        <span class="tag">URL Params</span>
+        <span class="tag">Hooks</span>
+        <span class="tag">O'zbek tili</span>
+      </div>
+    </div>
+
+    <!-- ── 01. USEPARAMS NIMA? ── -->
+    <section class="section fade-in" id="what">
+      <div class="section-header">
+        <div class="section-num">01</div>
+        <h2>useParams nima?</h2>
+      </div>
+
+      <p>
+        <strong>useParams</strong> — bu React Router v6 kutubxonasidan keluvchi <strong>hook</strong>.
+        U URL manzilining dinamik qismlarini (parametrlarini) React komponentida o'qish imkonini beradi.
+      </p>
+
+      <p>
+        Tasavvur qiling: sizning saytingizda minglab foydalanuvchi bor.
+        Har bir foydalanuvchi uchun alohida sahifa yaratish o'rniga, bitta shablon komponent yaratasiz
+        va URL'dagi <strong>:id</strong> parametri orqali qaysi foydalanuvchining ma'lumotini ko'rsatishni
+        aniqlaysiz.
+      </p>
+
+      <div class="url-demo" id="demo1">
+        <h4>Interaktiv Demo — URL'ni bosib ko'ring</h4>
+        <div class="browser-bar">
+          <span class="lock">🔒</span>
+          <span class="url-text" id="demo1-url">localhost:3000/users/<span class="param">42</span></span>
+        </div>
+        <div class="demo-buttons" id="demo1-btns">
+          <button class="demo-btn active" onclick="setDemo1('42', this)">User #42</button>
+          <button class="demo-btn" onclick="setDemo1('99', this)">User #99</button>
+          <button class="demo-btn" onclick="setDemo1('153', this)">User #153</button>
+          <button class="demo-btn" onclick="setDemo1('7', this)">User #7</button>
+        </div>
+        <div class="demo-output">
+          <div class="label">useParams() qaytargan qiymat:</div>
+          <div class="result" id="demo1-result">{ id: "42" }</div>
+        </div>
+      </div>
+
+      <p>
+        Yuqoridagi demoda ko'rganingizdek, har safar URL o'zgarganda <code>useParams()</code>
+        yangi qiymat qaytaradi. Bu qiymat — oddiy JavaScript <strong>obyekti</strong>.
+      </p>
+
+      <div class="callout info">
+        <span class="callout-icon">ℹ️</span>
+        <div class="callout-body">
+          <strong>Eslab qoling:</strong>
+          useParams faqat React Router bilan ishlaydi. Uni ishlatish uchun komponentingiz
+          <code>&lt;Router&gt;</code> ichida bo'lishi shart.
+        </div>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- ── 02. O'RNATISH ── -->
+    <section class="section fade-in" id="install">
+      <div class="section-header">
+        <div class="section-num">02</div>
+        <h2>O'rnatish</h2>
+      </div>
+
+      <p>
+        <strong>useParams</strong> React Router Dom kutubxonasiga kiradi. Uni o'rnatish uchun
+        quyidagi buyruqdan birini ishlatishingiz mumkin:
+      </p>
+
+      <div class="code-block">
+        <div class="code-header">
+          <div class="code-dots"><span></span><span></span><span></span></div>
+          <span class="code-file">Terminal</span>
+          <button class="copy-btn" onclick="copyCode(this)">COPY</button>
+        </div>
+        <pre><code class="language-bash"># npm bilan
+npm install react-router-dom
+
+# yarn bilan
+yarn add react-router-dom
+
+# pnpm bilan
+pnpm add react-router-dom</code></pre>
+      </div>
+
+      <p>O'rnatgandan so'ng, <strong>App.js</strong> faylida Router'ni sozlash kerak:</p>
+
+      <div class="code-block">
+        <div class="code-header">
+          <div class="code-dots"><span></span><span></span><span></span></div>
+          <span class="code-file">src/main.jsx</span>
+          <button class="copy-btn" onclick="copyCode(this)">COPY</button>
+        </div>
+        <pre><code class="language-jsx">import React from 'react';
+import ReactDOM from 'react-dom/client';
+import { BrowserRouter } from 'react-router-dom'; // ← import
+import App from './App';
+
+ReactDOM.createRoot(document.getElementById('root')).render(
+  &lt;BrowserRouter&gt;       {/* ← Barcha app ni o'rab oladi */}
+    &lt;App /&gt;
+  &lt;/BrowserRouter&gt;
+);</code></pre>
+      </div>
+
+      <div class="callout warn">
+        <span class="callout-icon">⚠️</span>
+        <div class="callout-body">
+          <strong>Muhim!</strong>
+          <code>&lt;BrowserRouter&gt;</code> faqat bir marta, eng yuqori darajada qo'yilishi kerak.
+          Uni har bir komponentda qayta ishlatmang.
+        </div>
+      </div>
+
+      <div class="code-block">
+        <div class="code-header">
+          <div class="code-dots"><span></span><span></span><span></span></div>
+          <span class="code-file">src/App.jsx</span>
+          <button class="copy-btn" onclick="copyCode(this)">COPY</button>
+        </div>
+        <pre><code class="language-jsx">import { Routes, Route } from 'react-router-dom';
+import Home from './pages/Home';
+import UserProfile from './pages/UserProfile';
+
+function App() {
+  return (
+    &lt;Routes&gt;
+      &lt;Route path="/" element={&lt;Home /&gt;} /&gt;
+      {/* :id — bu dinamik parametr */}
+      &lt;Route path="/users/:id" element={&lt;UserProfile /&gt;} /&gt;
+    &lt;/Routes&gt;
+  );
+}
+
+export default App;</code></pre>
+      </div>
+
+      <p>
+        <code>:id</code> — bu yerda <strong>ikki nuqta (:)</strong> muhim!
+        Bu React Router'ga ayting: "Bu qismni dinamik qabul qil va <code>id</code> nomi bilan saqlashi shart."
+      </p>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- ── 03. ASOSIY ISHLATISH ── -->
+    <section class="section fade-in" id="basic">
+      <div class="section-header">
+        <div class="section-num">03</div>
+        <h2>Asosiy ishlatish</h2>
+      </div>
+
+      <p>
+        Routeni sozlagandan so'ng, <code>useParams()</code> hookini komponentingizda chaqirasiz.
+        Hook <strong>obyekt</strong> qaytaradi, siz undan kerakli parametrni olasiz.
+      </p>
+
+      <ul class="step-list">
+        <li>
+          <div class="step-num">1</div>
+          <div><strong style="color:var(--text)">Import qiling</strong> — <code>useParams</code> ni react-router-dom dan oling.</div>
+        </li>
+        <li>
+          <div class="step-num">2</div>
+          <div><strong style="color:var(--text)">Chaqiring</strong> — komponent ichida <code>const params = useParams()</code> deb yozing.</div>
+        </li>
+        <li>
+          <div class="step-num">3</div>
+          <div><strong style="color:var(--text)">Ishlating</strong> — <code>params.id</code> yoki destructuring bilan <code>const { id } = useParams()</code>.</div>
+        </li>
+      </ul>
+
+      <div class="code-block">
+        <div class="code-header">
+          <div class="code-dots"><span></span><span></span><span></span></div>
+          <span class="code-file">src/pages/UserProfile.jsx</span>
+          <button class="copy-btn" onclick="copyCode(this)">COPY</button>
+        </div>
+        <pre><code class="language-jsx">import { useParams } from 'react-router-dom'; // 1. Import
+
+function UserProfile() {
+  const { id } = useParams(); // 2. Chaqirish + destructuring
+
+  return (
+    &lt;div&gt;
+      &lt;h1&gt;Foydalanuvchi sahifasi&lt;/h1&gt;
+      &lt;p&gt;Foydalanuvchi ID: {id}&lt;/p&gt;  {/* 3. Ishlatish */}
+    &lt;/div&gt;
+  );
+}
+
+export default UserProfile;</code></pre>
+      </div>
+
+      <p>Natija qanday ishlashini ko'ring:</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>URL manzil</th>
+              <th>useParams() qiymati</th>
+              <th>Ekranda</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>/users/42</td>
+              <td>{ id: "42" }</td>
+              <td>Foydalanuvchi ID: 42</td>
+            </tr>
+            <tr>
+              <td>/users/john</td>
+              <td>{ id: "john" }</td>
+              <td>Foydalanuvchi ID: john</td>
+            </tr>
+            <tr>
+              <td>/users/abc-123</td>
+              <td>{ id: "abc-123" }</td>
+              <td>Foydalanuvchi ID: abc-123</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout tip">
+        <span class="callout-icon">💡</span>
+        <div class="callout-body">
+          <strong>Maslahat:</strong>
+          Destructuring ishlatish — eng keng tarqalgan uslub.
+          <code>const params = useParams(); params.id</code> o'rniga
+          <code>const { id } = useParams()</code> yozing. Kod toza ko'rinadi.
+        </div>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- ── 04. AMALIY MISOLLAR ── -->
+    <section class="section fade-in" id="examples">
+      <div class="section-header">
+        <div class="section-num">04</div>
+        <h2>Amaliy misollar</h2>
+      </div>
+
+      <p>
+        Keling, real loyihalarda qanday ishlatilishini ko'raylik.
+        Quyida uchta keng tarqalgan misol bor.
+      </p>
+
+      <p><strong>Misol 1: Mahsulot sahifasi</strong> — e-commerce sayt uchun</p>
+
+      <div class="code-block">
+        <div class="code-header">
+          <div class="code-dots"><span></span><span></span><span></span></div>
+          <span class="code-file">src/pages/ProductDetail.jsx</span>
+          <button class="copy-btn" onclick="copyCode(this)">COPY</button>
+        </div>
+        <pre><code class="language-jsx">import { useParams } from 'react-router-dom';
+import { useState, useEffect } from 'react';
+
+// Route: /products/:productId
+
+function ProductDetail() {
+  const { productId } = useParams();
+  const [product, setProduct] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    // productId o'zgarganda yangi ma'lumot olish
+    setLoading(true);
+    fetch(`/api/products/${productId}`)
+      .then(res => res.json())
+      .then(data => {
+        setProduct(data);
+        setLoading(false);
+      });
+  }, [productId]); // ← productId dependency'ga qo'shiladi!
+
+  if (loading) return &lt;p&gt;Yuklanmoqda...&lt;/p&gt;;
+
+  return (
+    &lt;div&gt;
+      &lt;h1&gt;{product.name}&lt;/h1&gt;
+      &lt;p&gt;Narx: {product.price} so'm&lt;/p&gt;
+      &lt;p&gt;Kod: #{productId}&lt;/p&gt;
+    &lt;/div&gt;
+  );
+}
+
+export default ProductDetail;</code></pre>
+      </div>
+
+      <div class="callout warn">
+        <span class="callout-icon">⚠️</span>
+        <div class="callout-body">
+          <strong>Muhim qoida!</strong>
+          <code>useEffect</code> ichida API chaqiruvingiz bo'lsa,
+          <code>productId</code> ni dependency arrayga (<code>[productId]</code>) qo'shishni UNUTMANG!
+          Aks holda URL o'zgarganda ma'lumot yangilanmaydi.
+        </div>
+      </div>
+
+      <p><strong>Misol 2: Blog posti</strong></p>
+
+      <div class="code-block">
+        <div class="code-header">
+          <div class="code-dots"><span></span><span></span><span></span></div>
+          <span class="code-file">src/pages/BlogPost.jsx</span>
+          <button class="copy-btn" onclick="copyCode(this)">COPY</button>
+        </div>
+        <pre><code class="language-jsx">import { useParams, Link } from 'react-router-dom';
+
+// Route: /blog/:slug
+// Misol URL: /blog/react-hooks-haqida
+
+function BlogPost() {
+  const { slug } = useParams();
+
+  // slug asosida post topamiz
+  const post = allPosts.find(p => p.slug === slug);
+
+  if (!post) {
+    return (
+      &lt;div&gt;
+        &lt;h2&gt;Post topilmadi: "{slug}"&lt;/h2&gt;
+        &lt;Link to="/blog"&gt;← Blogga qaytish&lt;/Link&gt;
+      &lt;/div&gt;
+    );
+  }
+
+  return (
+    &lt;article&gt;
+      &lt;h1&gt;{post.title}&lt;/h1&gt;
+      &lt;p&gt;{post.content}&lt;/p&gt;
+    &lt;/article&gt;
+  );
+}
+
+export default BlogPost;</code></pre>
+      </div>
+
+      <p><strong>Misol 3: Sahifalar orasida havola (Link)</strong></p>
+
+      <div class="code-block">
+        <div class="code-header">
+          <div class="code-dots"><span></span><span></span><span></span></div>
+          <span class="code-file">src/pages/UserList.jsx</span>
+          <button class="copy-btn" onclick="copyCode(this)">COPY</button>
+        </div>
+        <pre><code class="language-jsx">import { Link } from 'react-router-dom';
+
+const users = [
+  { id: 1, name: 'Jasur' },
+  { id: 2, name: 'Malika' },
+  { id: 3, name: 'Bobur' },
+];
+
+function UserList() {
+  return (
+    &lt;ul&gt;
+      {users.map(user => (
+        // Link orqali useParams sahifasiga o'tamiz
+        &lt;li key={user.id}&gt;
+          &lt;Link to={`/users/${user.id}`}&gt;
+            {user.name} →
+          &lt;/Link&gt;
+        &lt;/li&gt;
+      ))}
+    &lt;/ul&gt;
+  );
+}
+
+export default UserList;</code></pre>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- ── 05. KO'P PARAMETRLAR ── -->
+    <section class="section fade-in" id="multi">
+      <div class="section-header">
+        <div class="section-num">05</div>
+        <h2>Ko'p parametrlar</h2>
+      </div>
+
+      <p>
+        Ba'zida URL da <strong>bir nechta</strong> dinamik parametr bo'lishi kerak.
+        Masalan: <code>/shop/:categoryId/product/:productId</code>.
+      </p>
+
+      <div class="code-block">
+        <div class="code-header">
+          <div class="code-dots"><span></span><span></span><span></span></div>
+          <span class="code-file">src/App.jsx — Route sozlamasi</span>
+          <button class="copy-btn" onclick="copyCode(this)">COPY</button>
+        </div>
+        <pre><code class="language-jsx">// Bir nechta parametrli route
+&lt;Route
+  path="/shop/:categoryId/product/:productId"
+  element={&lt;ProductPage /&gt;}
+/&gt;
+
+// Misol URLlar:
+// /shop/electronics/product/iphone-15
+// /shop/clothing/product/jacket-44
+// /shop/books/product/react-kitob</code></pre>
+      </div>
+
+      <div class="code-block">
+        <div class="code-header">
+          <div class="code-dots"><span></span><span></span><span></span></div>
+          <span class="code-file">src/pages/ProductPage.jsx</span>
+          <button class="copy-btn" onclick="copyCode(this)">COPY</button>
+        </div>
+        <pre><code class="language-jsx">import { useParams } from 'react-router-dom';
+
+function ProductPage() {
+  // Barcha parametrlar bir obyektda keladi
+  const { categoryId, productId } = useParams();
+
+  return (
+    &lt;div&gt;
+      &lt;p&gt;Kategoriya: &lt;strong&gt;{categoryId}&lt;/strong&gt;&lt;/p&gt;
+      &lt;p&gt;Mahsulot: &lt;strong&gt;{productId}&lt;/strong&gt;&lt;/p&gt;
+
+      {/* Breadcrumb navigatsiya */}
+      &lt;nav&gt;
+        Bosh sahifa /
+        &lt;span&gt; {categoryId} &lt;/span&gt; /
+        &lt;span&gt; {productId} &lt;/span&gt;
+      &lt;/nav&gt;
+    &lt;/div&gt;
+  );
+}
+
+export default ProductPage;</code></pre>
+      </div>
+
+      <div class="url-demo">
+        <h4>Ko'p parametrli URL demo</h4>
+        <div class="browser-bar">
+          <span class="lock">🔒</span>
+          <span class="url-text" id="demo2-url">localhost:3000/shop/<span class="param" id="d2-cat">electronics</span>/product/<span class="param" id="d2-prod">iphone-15</span></span>
+        </div>
+        <div class="demo-buttons">
+          <button class="demo-btn active" onclick="setDemo2('electronics','iphone-15',this)">iPhone 15</button>
+          <button class="demo-btn" onclick="setDemo2('clothing','jacket-44',this)">Jacket</button>
+          <button class="demo-btn" onclick="setDemo2('books','react-kitob',this)">React Kitob</button>
+        </div>
+        <div class="demo-output">
+          <div class="label">useParams() qaytargan qiymat:</div>
+          <div class="result" id="demo2-result">{ categoryId: "electronics", productId: "iphone-15" }</div>
+        </div>
+      </div>
+
+      <div class="callout tip">
+        <span class="callout-icon">💡</span>
+        <div class="callout-body">
+          <strong>Maslahat:</strong>
+          Parametrlar soni ko'payganda <code>useParams()</code> ni bir marta chaqirib,
+          barcha parametrlarni bitta destructuringda oling. Bu kodni toza saqlaydi.
+        </div>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- ── 06. NESTED ROUTES ── -->
+    <section class="section fade-in" id="nested">
+      <div class="section-header">
+        <div class="section-num">06</div>
+        <h2>Nested routes bilan <span class="adv-badge">ADVANCED</span></h2>
+      </div>
+
+      <p>
+        <strong>Nested routes</strong> — bu bir route ichida boshqa routelar joylashgan holat.
+        Masalan: <code>/dashboard/users/:id/settings</code>.
+      </p>
+
+      <div class="code-block">
+        <div class="code-header">
+          <div class="code-dots"><span></span><span></span><span></span></div>
+          <span class="code-file">src/App.jsx — Nested route sozlamasi</span>
+          <button class="copy-btn" onclick="copyCode(this)">COPY</button>
+        </div>
+        <pre><code class="language-jsx">import { Routes, Route, Outlet } from 'react-router-dom';
+
+function App() {
+  return (
+    &lt;Routes&gt;
+      {/* Parent route */}
+      &lt;Route path="/dashboard" element={&lt;Dashboard /&gt;}&gt;
+
+        {/* Child routes — parent ichida joylashgan */}
+        &lt;Route path="users/:id" element={&lt;UserDetail /&gt;} /&gt;
+        &lt;Route path="users/:id/settings" element={&lt;UserSettings /&gt;} /&gt;
+        &lt;Route path="users/:id/posts/:postId" element={&lt;UserPost /&gt;} /&gt;
+
+      &lt;/Route&gt;
+    &lt;/Routes&gt;
+  );
+}</code></pre>
+      </div>
+
+      <div class="code-block">
+        <div class="code-header">
+          <div class="code-dots"><span></span><span></span><span></span></div>
+          <span class="code-file">src/pages/Dashboard.jsx — Parent komponent</span>
+          <button class="copy-btn" onclick="copyCode(this)">COPY</button>
+        </div>
+        <pre><code class="language-jsx">import { Outlet } from 'react-router-dom';
+
+function Dashboard() {
+  return (
+    &lt;div&gt;
+      &lt;h1&gt;Dashboard&lt;/h1&gt;
+      &lt;nav&gt;...navigatsiya...&lt;/nav&gt;
+
+      {/* Child route shu yerda render bo'ladi */}
+      &lt;Outlet /&gt;
+    &lt;/div&gt;
+  );
+}</code></pre>
+      </div>
+
+      <div class="code-block">
+        <div class="code-header">
+          <div class="code-dots"><span></span><span></span><span></span></div>
+          <span class="code-file">src/pages/UserPost.jsx — Nested child</span>
+          <button class="copy-btn" onclick="copyCode(this)">COPY</button>
+        </div>
+        <pre><code class="language-jsx">import { useParams } from 'react-router-dom';
+
+// URL: /dashboard/users/:id/posts/:postId
+// Misol: /dashboard/users/5/posts/102
+
+function UserPost() {
+  // useParams parent va child params HAMMASINI qaytaradi!
+  const { id, postId } = useParams();
+
+  return (
+    &lt;div&gt;
+      &lt;p&gt;Foydalanuvchi #{id} ning posti&lt;/p&gt;
+      &lt;p&gt;Post raqami: #{postId}&lt;/p&gt;
+    &lt;/div&gt;
+  );
+}
+
+export default UserPost;</code></pre>
+      </div>
+
+      <div class="callout info">
+        <span class="callout-icon">ℹ️</span>
+        <div class="callout-body">
+          <strong>Muhim tushuncha:</strong>
+          Nested routes da <code>useParams()</code> faqat o'sha komponent uchun emas,
+          <strong>barcha yuqori darajadagi parametrlarni ham</strong> qaytaradi.
+          Ya'ni <code>UserPost</code> komponentida ham <code>id</code>, ham <code>postId</code> mavjud.
+        </div>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- ── 07. ADVANCED PATTERNS ── -->
+    <section class="section fade-in" id="advanced">
+      <div class="section-header">
+        <div class="section-num">07</div>
+        <h2>Advanced patterns <span class="adv-badge">ADVANCED</span></h2>
+      </div>
+
+      <p>
+        Real loyihalarda faqat parametrni o'qish yetarli emas.
+        Keling, professional dasturchilar qanday qilishini ko'raylik.
+      </p>
+
+      <p><strong>Pattern 1: Typeni o'zgartirish (String → Number)</strong></p>
+
+      <div class="code-block">
+        <div class="code-header">
+          <div class="code-dots"><span></span><span></span><span></span></div>
+          <span class="code-file">Type conversion</span>
+          <button class="copy-btn" onclick="copyCode(this)">COPY</button>
+        </div>
+        <pre><code class="language-jsx">import { useParams } from 'react-router-dom';
+
+function UserProfile() {
+  const { id } = useParams();
+
+  // ⚠️ Muammo: id har doim STRING bo'ladi!
+  console.log(typeof id); // "string" — "42" emas 42
+
+  // ✅ Yechim: Number ga o'tkazish
+  const userId = Number(id);          // yoki
+  const userId2 = parseInt(id, 10);   // yoki
+  const userId3 = +id;                // qisqa variant
+
+  // Endi database query uchun ishlatsa bo'ladi
+  console.log(typeof userId); // "number" — 42
+}</code></pre>
+      </div>
+
+      <p><strong>Pattern 2: Parametrni tekshirish (Validation)</strong></p>
+
+      <div class="code-block">
+        <div class="code-header">
+          <div class="code-dots"><span></span><span></span><span></span></div>
+          <span class="code-file">Validation pattern</span>
+          <button class="copy-btn" onclick="copyCode(this)">COPY</button>
+        </div>
+        <pre><code class="language-jsx">import { useParams, Navigate } from 'react-router-dom';
+
+function UserProfile() {
+  const { id } = useParams();
+  const userId = Number(id);
+
+  // Noto'g'ri ID bo'lsa (NaN yoki manfiy) — redirect qilish
+  if (!userId || userId <= 0 || isNaN(userId)) {
+    return &lt;Navigate to="/not-found" replace /&gt;;
+  }
+
+  return &lt;div&gt;Foydalanuvchi #{userId}&lt;/div&gt;;
+}</code></pre>
+      </div>
+
+      <p><strong>Pattern 3: Custom hook yaratish</strong></p>
+
+      <div class="code-block">
+        <div class="code-header">
+          <div class="code-dots"><span></span><span></span><span></span></div>
+          <span class="code-file">src/hooks/useUserParam.js</span>
+          <button class="copy-btn" onclick="copyCode(this)">COPY</button>
+        </div>
+        <pre><code class="language-jsx">import { useParams } from 'react-router-dom';
+
+// Takroriy kodni kamaytirish uchun custom hook
+function useUserId() {
+  const { id } = useParams();
+  const userId = Number(id);
+
+  if (isNaN(userId) || userId <= 0) {
+    throw new Error(`Noto'g'ri foydalanuvchi ID: "${id}"`);
+  }
+
+  return userId; // har doim valid Number qaytaradi
+}
+
+// Ishlatish:
+function UserProfile() {
+  const userId = useUserId(); // toza va xavfsiz
+  // ...
+}</code></pre>
+      </div>
+
+      <p><strong>Pattern 4: useParams + SWR / React Query (Data Fetching)</strong></p>
+
+      <div class="code-block">
+        <div class="code-header">
+          <div class="code-dots"><span></span><span></span><span></span></div>
+          <span class="code-file">React Query bilan</span>
+          <button class="copy-btn" onclick="copyCode(this)">COPY</button>
+        </div>
+        <pre><code class="language-jsx">import { useParams } from 'react-router-dom';
+import { useQuery } from '@tanstack/react-query';
+
+function UserProfile() {
+  const { id } = useParams();
+
+  const { data: user, isLoading, error } = useQuery({
+    queryKey: ['user', id],   // ← id o'zgarganda avtomatik qayta fetch
+    queryFn: () => fetch(`/api/users/${id}`).then(r => r.json()),
+    enabled: !!id,            // ← id bo'lsagina fetch qilish
+  });
+
+  if (isLoading) return &lt;Spinner /&gt;;
+  if (error)     return &lt;ErrorPage message={error.message} /&gt;;
+
+  return &lt;UserCard user={user} /&gt;;
+}</code></pre>
+      </div>
+
+      <p><strong>Pattern 5: Optional parametrlar</strong></p>
+
+      <div class="code-block">
+        <div class="code-header">
+          <div class="code-dots"><span></span><span></span><span></span></div>
+          <span class="code-file">Optional params</span>
+          <button class="copy-btn" onclick="copyCode(this)">COPY</button>
+        </div>
+        <pre><code class="language-jsx">// React Router v6 da optional params uchun:
+// Ikkita alohida route yaratish — eng to'g'ri yondashuv
+
+&lt;Route path="/products/:id"          element={&lt;Product /&gt;} /&gt;
+&lt;Route path="/products/:id/:variant" element={&lt;Product /&gt;} /&gt;
+
+// Komponentda:
+function Product() {
+  const { id, variant } = useParams();
+  // variant bo'lmasligi mumkin — undefined bo'ladi
+
+  return (
+    &lt;div&gt;
+      &lt;p&gt;Mahsulot: {id}&lt;/p&gt;
+      {variant && &lt;p&gt;Variant: {variant}&lt;/p&gt;}
+    &lt;/div&gt;
+  );
+}</code></pre>
+      </div>
+
+      <div class="callout tip">
+        <span class="callout-icon">💡</span>
+        <div class="callout-body">
+          <strong>Professional maslahat:</strong>
+          Katta loyihalarda har bir route uchun custom hook yarating.
+          Bu kodni qayta ishlatish imkonini beradi va har komponentda
+          validation yozishdan qutqaradi.
+        </div>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- ── 08. XATOLAR ── -->
+    <section class="section fade-in" id="errors">
+      <div class="section-header">
+        <div class="section-num">08</div>
+        <h2>Xatolar va yechimlar</h2>
+      </div>
+
+      <p>
+        Yangi boshlovchilar (va ba'zan tajribalilar ham!) tez-tez uchraydigan xatolar.
+        Har birining sababi va yechimi keltirilgan.
+      </p>
+
+      <p><strong>❌ Xato 1: Route'da parametr yozilmagan</strong></p>
+      <div class="code-block">
+        <div class="code-header">
+          <div class="code-dots"><span></span><span></span><span></span></div>
+          <span class="code-file">Xato</span>
+          <button class="copy-btn" onclick="copyCode(this)">COPY</button>
+        </div>
+        <pre><code class="language-jsx">// ❌ XATO: Route'da :id yo'q
+&lt;Route path="/users" element={&lt;UserProfile /&gt;} /&gt;
+
+// Komponentda:
+const { id } = useParams(); // id = undefined !!!
+
+// ✅ TO'G'RI: Route'da :id bo'lishi shart
+&lt;Route path="/users/:id" element={&lt;UserProfile /&gt;} /&gt;</code></pre>
+      </div>
+
+      <p><strong>❌ Xato 2: String ni Number sifatida ishlatish</strong></p>
+      <div class="code-block">
+        <div class="code-header">
+          <div class="code-dots"><span></span><span></span><span></span></div>
+          <span class="code-file">Xato</span>
+          <button class="copy-btn" onclick="copyCode(this)">COPY</button>
+        </div>
+        <pre><code class="language-jsx">const { id } = useParams();
+
+// ❌ XATO: id string, lekin === bilan Number bilan solishtiryapmiz
+if (id === 42) { ... }  // HECH QACHON true bo'lmaydi!
+
+// ❌ Matematik amallar ham to'g'ri ishlamaydi
+console.log(id + 1); // "421" — "42" + 1 = string birlashtirish!
+
+// ✅ TO'G'RI: avval Number ga o'tkazish
+const userId = Number(id);
+if (userId === 42) { ... }  // ishlaydi
+console.log(userId + 1);    // 43 — to'g'ri!</code></pre>
+      </div>
+
+      <p><strong>❌ Xato 3: useEffect dependency'da parametr yo'q</strong></p>
+      <div class="code-block">
+        <div class="code-header">
+          <div class="code-dots"><span></span><span></span><span></span></div>
+          <span class="code-file">Xato</span>
+          <button class="copy-btn" onclick="copyCode(this)">COPY</button>
+        </div>
+        <pre><code class="language-jsx">const { id } = useParams();
+
+// ❌ XATO: id dependency'da yo'q
+useEffect(() => {
+  fetchUser(id);
+}, []); // URL o'zgarganda qayta chaqirilmaydi!
+
+// ✅ TO'G'RI: id ni dependency'ga qo'shish
+useEffect(() => {
+  fetchUser(id);
+}, [id]); // id o'zgarganda qayta chaqiriladi</code></pre>
+      </div>
+
+      <p><strong>❌ Xato 4: Router tashqarisida ishlatish</strong></p>
+      <div class="code-block">
+        <div class="code-header">
+          <div class="code-dots"><span></span><span></span><span></span></div>
+          <span class="code-file">Xato</span>
+          <button class="copy-btn" onclick="copyCode(this)">COPY</button>
+        </div>
+        <pre><code class="language-jsx">// ❌ XATO: BrowserRouter tashqarisida
+function App() {
+  return (
+    &lt;div&gt;
+      &lt;UserProfile /&gt; {/* Bu komponent useParams ishlatsa — xato! */}
+    &lt;/div&gt;
+  );
+}
+
+// ✅ TO'G'RI: BrowserRouter ichida (main.jsx da)
+ReactDOM.createRoot(root).render(
+  &lt;BrowserRouter&gt;
+    &lt;App /&gt;
+  &lt;/BrowserRouter&gt;
+);</code></pre>
+      </div>
+
+      <div class="callout danger">
+        <span class="callout-icon">🚨</span>
+        <div class="callout-body">
+          <strong>Eng keng tarqalgan xato:</strong>
+          URL o'zgarganda komponent yangilanmayapti deb o'ylasangiz —
+          avval <code>useEffect</code> dependency arrayini tekshiring!
+          <code>[]</code> o'rniga <code>[id]</code> yozish ko'p muammoni hal qiladi.
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Xato belgisi</th>
+              <th>Sababi</th>
+              <th>Yechim</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>id = undefined</td>
+              <td>Route'da :id yo'q</td>
+              <td>path="/users/:id" yozing</td>
+            </tr>
+            <tr>
+              <td>"421" chiqyapti</td>
+              <td>String + Number</td>
+              <td>Number(id) qiling</td>
+            </tr>
+            <tr>
+              <td>Eski data ko'rinadi</td>
+              <td>useEffect [dependency]</td>
+              <td>[id] qo'shing</td>
+            </tr>
+            <tr>
+              <td>Hook error</td>
+              <td>Router tashqarisida</td>
+              <td>BrowserRouter bilan o'rang</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- ── QUIZ ── -->
+    <section class="section fade-in" id="quiz">
+      <div class="quiz-section">
+        <div class="quiz-title">✦ Bilimingizni sinang</div>
+        <div class="quiz-subtitle">3 ta savol — useParams bo'yicha o'rganganlaringizni tekshiring</div>
+
+        <!-- Q1 -->
+        <div class="quiz-q" id="q1">
+          <div class="q-text"><span class="q-num">01</span> <code>useParams()</code> qanday ma'lumot qaytaradi?</div>
+          <div class="options">
+            <div class="option" onclick="checkAnswer(this,'q1','wrong')">
+              <span class="option-letter">A</span> Array ([])</div>
+            <div class="option" onclick="checkAnswer(this,'q1','correct')">
+              <span class="option-letter">B</span> Object ({})</div>
+            <div class="option" onclick="checkAnswer(this,'q1','wrong')">
+              <span class="option-letter">C</span> String ("")</div>
+            <div class="option" onclick="checkAnswer(this,'q1','wrong')">
+              <span class="option-letter">D</span> Number (0)</div>
+          </div>
+          <div class="quiz-feedback" id="q1-fb"></div>
+        </div>
+
+        <!-- Q2 -->
+        <div class="quiz-q" id="q2">
+          <div class="q-text"><span class="q-num">02</span> URL <code>/products/:id</code> bo'lsa, <code>id</code> ni qanday olish to'g'ri?</div>
+          <div class="options">
+            <div class="option" onclick="checkAnswer(this,'q2','wrong')">
+              <span class="option-letter">A</span> <code>const id = useParams.id</code></div>
+            <div class="option" onclick="checkAnswer(this,'q2','correct')">
+              <span class="option-letter">B</span> <code>const { id } = useParams()</code></div>
+            <div class="option" onclick="checkAnswer(this,'q2','wrong')">
+              <span class="option-letter">C</span> <code>const id = useParams[0]</code></div>
+            <div class="option" onclick="checkAnswer(this,'q2','wrong')">
+              <span class="option-letter">D</span> <code>const id = getParam('id')</code></div>
+          </div>
+          <div class="quiz-feedback" id="q2-fb"></div>
+        </div>
+
+        <!-- Q3 -->
+        <div class="quiz-q" id="q3">
+          <div class="q-text"><span class="q-num">03</span> URL parametrlari qaysi turdagi ma'lumot bo'ladi?</div>
+          <div class="options">
+            <div class="option" onclick="checkAnswer(this,'q3','wrong')">
+              <span class="option-letter">A</span> Number (raqam)</div>
+            <div class="option" onclick="checkAnswer(this,'q3','wrong')">
+              <span class="option-letter">B</span> Boolean (true/false)</div>
+            <div class="option" onclick="checkAnswer(this,'q3','correct')">
+              <span class="option-letter">C</span> String (matn) — har doim!</div>
+            <div class="option" onclick="checkAnswer(this,'q3','wrong')">
+              <span class="option-letter">D</span> Object</div>
+          </div>
+          <div class="quiz-feedback" id="q3-fb"></div>
+        </div>
+
+        <button id="quiz-btn" onclick="showScore()">Natijani ko'rish →</button>
+
+        <div class="quiz-score-wrap" id="score-wrap">
+          <div class="quiz-score" id="score-text">0/3</div>
+          <div class="quiz-score-msg" id="score-msg"></div>
+        </div>
+      </div>
+    </section>
+
+    <div class="footer">
+      useParams — React Router v6 · To'liq darslik · O'zbek tilida
+    </div>
+
+  </main>
+</div>
+
+<script>
+  // ── Highlight.js ──
+  document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('pre code').forEach(el => hljs.highlightElement(el));
+  });
+
+  // ── Progress bar ──
+  window.addEventListener('scroll', () => {
+    const scrollTop = window.scrollY;
+    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    const pct = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+    document.getElementById('progress-bar').style.width = pct + '%';
+  });
+
+  // ── Scroll-triggered fade-in ──
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+
+  // ── Active nav ──
+  const sections = document.querySelectorAll('.section');
+  const navLinks = document.querySelectorAll('.nav-list a');
+  const navObserver = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        navLinks.forEach(a => a.classList.remove('active'));
+        const link = document.querySelector(`.nav-list a[href="#${e.target.id}"]`);
+        if (link) link.classList.add('active');
+      }
+    });
+  }, { rootMargin: '-30% 0px -60% 0px' });
+  sections.forEach(s => navObserver.observe(s));
+
+  // ── Copy buttons ──
+  function copyCode(btn) {
+    const code = btn.closest('.code-block').querySelector('code');
+    navigator.clipboard.writeText(code.innerText).then(() => {
+      btn.textContent = 'COPIED!';
+      btn.classList.add('copied');
+      setTimeout(() => { btn.textContent = 'COPY'; btn.classList.remove('copied'); }, 1800);
+    });
+  }
+
+  // ── Demo 1 ──
+  function setDemo1(id, btn) {
+    document.getElementById('demo1-url').innerHTML =
+      `localhost:3000/users/<span class="param">${id}</span>`;
+    document.getElementById('demo1-result').textContent = `{ id: "${id}" }`;
+    document.querySelectorAll('#demo1-btns .demo-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+
+  // ── Demo 2 ──
+  function setDemo2(cat, prod, btn) {
+    document.getElementById('d2-cat').textContent = cat;
+    document.getElementById('d2-prod').textContent = prod;
+    document.getElementById('demo2-result').textContent =
+      `{ categoryId: "${cat}", productId: "${prod}" }`;
+    btn.closest('.demo-buttons').querySelectorAll('.demo-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+
+  // ── Quiz ──
+  const answers = {};
+  const feedbacks = {
+    q1: { correct: '✅ To\'g\'ri! useParams() har doim JavaScript obyekti qaytaradi.', wrong: '❌ Noto\'g\'ri. useParams() obyekt ({}) qaytaradi, parametr nomi kalit bo\'ladi.' },
+    q2: { correct: '✅ To\'g\'ri! Destructuring bilan const { id } = useParams() — eng to\'g\'ri va keng qo\'llaniladigan usul.', wrong: '❌ Noto\'g\'ri. useParams() funksiya — uni chaqirish kerak: useParams(). Natija obyekt, destructuring bilan oling.' },
+    q3: { correct: '✅ To\'g\'ri! URL barcha qismlari matn (string). Raqam kerak bo\'lsa Number(id) bilan o\'tkazing.', wrong: '❌ Noto\'g\'ri. URL parametrlari har doim String bo\'ladi. "42" soni ham string: typeof useParams().id === "string"' },
+  };
+
+  function checkAnswer(el, qId, result) {
+    if (answers[qId]) return;
+    answers[qId] = result;
+    const opts = el.closest('.options').querySelectorAll('.option');
+    opts.forEach(o => o.style.pointerEvents = 'none');
+    el.classList.add(result);
+    if (result === 'wrong') {
+      opts.forEach(o => { if (o !== el) o.classList.add('correct'); });
+    }
+    const fb = document.getElementById(qId + '-fb');
+    fb.textContent = feedbacks[qId][result];
+    fb.className = `quiz-feedback show ${result === 'correct' ? 'ok' : 'no'}`;
+  }
+
+  function showScore() {
+    const correct = Object.values(answers).filter(v => v === 'correct').length;
+    const msgs = ['Yana bir bor o\'qib chiqing 📖', 'Yomon emas, davom eting! 💪', 'Juda yaxshi! 🎉', '100% — Usta dasturchi! 🏆'];
+    document.getElementById('score-text').textContent = `${correct}/3`;
+    document.getElementById('score-msg').textContent = msgs[correct];
+    document.getElementById('score-wrap').classList.add('show');
+    document.getElementById('quiz-btn').style.display = 'none';
+  }
+</script>
+
+</body>
+</html>
